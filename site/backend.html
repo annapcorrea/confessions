@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>backend · confessions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="chapel">
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">booth</a>
+      <a href="inferno.html">inferno</a>
+      <a href="creator.html">creator</a>
+      <a href="backend.html" aria-current="page">backend</a>
+    </nav>
+    <h1>backend</h1>
+
+    <article class="leaf">
+      <h2>corpus</h2>
+      <p>
+        Source: Project Gutenberg eBook #1001, Longfellow’s <em>Inferno</em>.
+        34 cantos, 4,720 lines. Sliding windows of width w ∈ {3, 4, 5, 6} and stride 2
+        yield 9,236 fragments.
+      </p>
+
+      <h2>representation</h2>
+      <p>
+        Emotion: j-hartmann/emotion-english-distilroberta-base,
+        a distribution p ∈ R^7 over
+        anger, disgust, fear, joy, neutral, sadness, surprise.
+        Embeddings: all-MiniLM-L6-v2, L2-normalized.
+        Themes: cosine similarity to 14 prompt embeddings; top 3 retained.
+      </p>
+      <div class="eq">intensity   = max(p)
+ambiguity   = H(p) / log 7
+mix         = p₍₂₎ / p₍₁₎
+volatility  = intensity · (0.5 + 0.5 · mix)
+coherence   = mean cosine of adjacent line embeddings
+distinct.   = 1 − maxⱼ≠ᵢ cos(eᵢ, eⱼ)
+structure   ∈ [0, 1]  from terminal punctuation, length, capital start</div>
+
+      <h2>literary quality score</h2>
+      <p>
+        Each metric is min-max normalized on the corpus.
+        Complexity uses (ambiguity + volatility) / 10.
+        LQS is a heuristic ranking, not a measure of literary worth.
+      </p>
+      <div class="eq">LQS = 100 · (0.25 ê + 0.25 ĉ + 0.15 ŝ + 0.20 x̂ + 0.15 d̂)</div>
+
+      <h2>curation</h2>
+      <p>
+        Maximal Marginal Relevance, λ = 0.75, |S| = 150, at most 6 fragments per canto.
+      </p>
+      <div class="eq">mmr(i) = 0.75 · LQSᵢ/100 + 0.25 · (1 − maxₛ∈S cos(eᵢ, eₛ))</div>
+
+      <h2>retrieval</h2>
+      <p>
+        The research loop encodes a confession with MiniLM and ranks fragments by cosine similarity, top 5.
+        This booth is static. It infers themes and emotions from a lexicon, scores token overlap,
+        adds a curated boost and LQS/100, then returns 3 distinct openings.
+      </p>
+    </article>
+
+  </main>
+</body>
+</html>

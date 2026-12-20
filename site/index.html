@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>a booth in the dark wood</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="chapel booth-page">
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" aria-current="page">booth</a>
+      <a href="inferno.html">inferno</a>
+      <a href="creator.html">creator</a>
+      <a href="backend.html">backend</a>
+    </nav>
+    <h1>confessions</h1>
+
+    <div class="confessional">
+      <div class="cross" aria-hidden="true">
+        <span class="cross-up"></span>
+        <span class="cross-bar"></span>
+      </div>
+
+      <div class="roof" aria-hidden="true">
+        <div class="gable-face">
+          <span class="rose"></span>
+        </div>
+        <div class="eave"></div>
+      </div>
+
+      <div class="carcass">
+        <div class="post post-left" aria-hidden="true">
+          <span class="nail n1"></span>
+          <span class="nail n2"></span>
+          <span class="nail n3"></span>
+        </div>
+
+        <div class="cabinet">
+          <p class="lintel">confiteor</p>
+
+          <div class="booth">
+            <section class="side penitent">
+              <div class="curtain" aria-hidden="true"></div>
+              <p class="side-name">your side</p>
+              <form id="confess-form">
+                <label for="confession">through the grate</label>
+                <textarea id="confession" name="confession" maxlength="800" placeholder="say it plainly." required></textarea>
+                <button type="submit">whisper</button>
+              </form>
+            </section>
+
+            <div class="grate" aria-hidden="true">
+              <span class="candle"></span>
+            </div>
+
+            <section class="side listener">
+              <p class="side-name">the other side</p>
+              <div id="reply" class="reply">
+                <p class="silence">The other room is quiet. Someone is waiting.</p>
+              </div>
+            </section>
+          </div>
+
+          <div class="sill" aria-hidden="true"></div>
+        </div>
+
+        <div class="post post-right" aria-hidden="true">
+          <span class="nail n1"></span>
+          <span class="nail n2"></span>
+          <span class="nail n3"></span>
+        </div>
+      </div>
+
+      <div class="plinth" aria-hidden="true"></div>
+
+      <div class="kneeler" aria-hidden="true">
+        <div class="cushion"></div>
+        <div class="rail"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
