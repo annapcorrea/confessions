@@ -1,29 +1,36 @@
 const THEME_WORDS = {
-  "love and romantic attachment": ["love", "loved", "lover", "heart", "kiss", "beloved", "romance", "affection"],
-  "betrayal and broken trust": ["betray", "betrayed", "betrayal", "trust", "trusted", "lied", "lie", "cheat", "deceived", "false"],
+  "love and romantic attachment": ["love", "loved", "loves", "loving", "lover", "heart", "kiss", "beloved", "romance", "affection", "miss", "missing", "missed", "misses"],
+  "betrayal and broken trust": ["betray", "betrayed", "betrayal", "trust", "trusted", "lied", "lie", "cheat", "cheated", "cheating", "deceived", "false"],
   "identity and self-discovery": ["myself", "identity", "who", "become", "self", "name"],
-  "exile and isolation": ["alone", "lonely", "exile", "abandoned", "isolated", "away", "lost"],
+  "exile and isolation": ["alone", "lonely", "exile", "abandoned", "isolated", "away", "lost", "empty", "numb"],
   "death and mortality": ["death", "dead", "die", "dying", "grave", "mortal", "kill"],
-  "guilt and moral responsibility": ["guilt", "guilty", "shame", "blame", "sorry", "wrong", "sin"],
-  "desire and obsession": ["desire", "want", "obsessed", "lust", "crave", "hunger", "longing"],
+  "guilt and moral responsibility": ["guilt", "guilty", "shame", "ashamed", "blame", "sorry", "wrong", "sin", "regret", "regretted", "regrets"],
+  "desire and obsession": ["desire", "want", "obsessed", "lust", "crave", "hunger", "longing", "jealous", "jealousy", "envy", "envious"],
   "fear and uncertainty": ["fear", "afraid", "scared", "terror", "dread", "uncertain", "worry"],
   "hope and redemption": ["hope", "forgive", "redemption", "mercy", "save", "light"],
-  "suffering and grief": ["pain", "suffer", "grief", "cry", "tears", "sorrow", "hurt", "mourn"],
+  "suffering and grief": ["pain", "suffer", "grief", "cry", "tears", "sorrow", "hurt", "hurts", "hurting", "mourn", "miss", "missing", "missed", "misses", "heartbroken", "heartbreak"],
   "power and corruption": ["power", "corrupt", "money", "greed", "control", "bribe"],
   "faith and spirituality": ["god", "faith", "pray", "prayer", "soul", "heaven", "church"],
   "freedom and imprisonment": ["free", "freedom", "prison", "trapped", "cage", "bound", "chains"],
-  "memory and nostalgia": ["remember", "memory", "past", "once", "nostalgia", "forgot"],
+  "memory and nostalgia": ["remember", "memory", "past", "once", "nostalgia", "forgot", "forget", "forgets", "miss", "missing", "missed", "misses"],
   "transformation and personal growth": ["change", "changed", "grew", "become", "transform", "learn"],
 };
 
 const EMOTION_WORDS = {
-  sadness: ["sad", "grief", "cry", "tears", "sorrow", "mourn", "lonely"],
+  sadness: ["sad", "grief", "cry", "tears", "sorrow", "mourn", "lonely", "miss", "missing", "missed", "misses", "heartbroken", "heartbreak", "empty", "numb", "regret", "regretted"],
   fear: ["fear", "afraid", "scared", "terror", "dread", "anxious", "worry"],
-  anger: ["anger", "angry", "rage", "hate", "furious", "mad"],
-  disgust: ["disgust", "shame", "sick", "vile", "filthy", "revolted"],
+  anger: ["anger", "angry", "rage", "hate", "furious", "mad", "jealous", "jealousy", "envy", "envious"],
+  disgust: ["disgust", "shame", "ashamed", "sick", "vile", "filthy", "revolted"],
   joy: ["joy", "happy", "glad", "delight", "hope"],
   surprise: ["shock", "sudden", "wonder", "amazed"],
 };
+
+const FALLBACK_THEMES = [
+  "suffering and grief",
+  "exile and isolation",
+  "memory and nostalgia",
+  "love and romantic attachment",
+];
 
 const STOP = new Set("a an the and or but if of to in on for with as at by from is was were be been being it this that these those i me my we our you your he she they them his her their not no so than then there here what which who whom whose into over after before about now live kept someone".split(" "));
 
@@ -73,31 +80,60 @@ function distinct(list) {
   return [...best.values()];
 }
 
+function scorePassage(passage, querySet, themes, emotions) {
+  const passageSet = new Set(tokens(passage.text));
+  let overlap = 0;
+  for (const word of querySet) {
+    if (passageSet.has(word)) overlap += 1;
+  }
+  const themeHits = passage.themes.filter((theme) => themes.includes(theme)).length;
+  const emotionHit = emotions.includes(passage.emotion) ? 1 : 0;
+  const score =
+    themeHits * 4.2 +
+    emotionHit * 2.1 +
+    overlap * 1.3 +
+    (passage.curated ? 0.6 : 0) +
+    passage.score / 100;
+  return { passage, score, themeHits, overlap, emotionHit };
+}
+
+function rank(rows) {
+  return rows.sort((a, b) => b.score - a.score).slice(0, 3);
+}
+
+function fallbackVerses() {
+  return rank(
+    distinct(passages.filter((passage) => passage.curated)).map((passage) => {
+      const themeHits = passage.themes.filter((theme) => FALLBACK_THEMES.includes(theme)).length;
+      const emotionHit = passage.emotion === "sadness" ? 1 : 0;
+      return {
+        passage,
+        score: themeHits * 4.2 + emotionHit * 2.1 + passage.score / 100,
+        themeHits,
+        overlap: 0,
+        emotionHit,
+      };
+    })
+  );
+}
+
 function matchConfession(confession) {
   const querySet = new Set(tokens(confession));
   const themes = inferLabels(confession, THEME_WORDS);
   const emotions = inferLabels(confession, EMOTION_WORDS);
+  const short = querySet.size <= 3;
 
-  return distinct(passages)
-    .map((passage) => {
-      const passageSet = new Set(tokens(passage.text));
-      let overlap = 0;
-      for (const word of querySet) {
-        if (passageSet.has(word)) overlap += 1;
-      }
-      const themeHits = passage.themes.filter((theme) => themes.includes(theme)).length;
-      const emotionHit = emotions.includes(passage.emotion) ? 1 : 0;
-      const score =
-        themeHits * 4.2 +
-        emotionHit * 2.1 +
-        overlap * 1.3 +
-        (passage.curated ? 0.6 : 0) +
-        passage.score / 100;
-      return { passage, score, themeHits, overlap };
-    })
-    .filter((row) => row.themeHits > 0 || row.overlap > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
+  let rows = distinct(passages)
+    .map((passage) => scorePassage(passage, querySet, themes, emotions))
+    .filter((row) => row.themeHits > 0 || row.overlap > 0 || row.emotionHit > 0);
+
+  if (short) {
+    const curated = rows.filter((row) => row.passage.curated);
+    if (curated.length) rows = curated;
+  }
+
+  const results = rank(rows);
+  return results.length ? results : fallbackVerses();
 }
 
 function verseHtml(passage) {

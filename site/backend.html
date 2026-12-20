@@ -61,7 +61,10 @@ structure   ∈ [0, 1]  from terminal punctuation, length, capital start</div>
       <p>
         The research loop encodes a confession with MiniLM and ranks fragments by cosine similarity, top 5.
         This booth is static. It infers themes and emotions from a lexicon, scores token overlap,
-        adds a curated boost and LQS/100, then returns 3 distinct openings.
+        and keeps a fragment when a theme, a word, or the inferred emotion matches.
+        Short confessions prefer the curated 150. If nothing matches, a curated grief,
+        exile, memory, or love verse answers. Rank uses those hits, a curated boost, and LQS/100,
+        then returns 3 distinct openings.
       </p>
     </article>
 
